@@ -1,0 +1,22 @@
+{
+  "name": "addax-rapports",
+  "version": "1.0.0",
+  "description": "Generation et envoi automatiques des rapports Addax",
+  "main": "index.js",
+  "scripts": {
+    "generate": "node src/generate.js",
+    "prepare-rapports": "node src/run.js prepare",
+    "send": "node src/run.js send"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "imapflow": "^2.12.4",
+    "mailparser": "^3.15.5",
+    "nodemailer": "^10.6.7",
+    "puppeteer-core": "^26.1.0"
+  },
+  "private": true
+}

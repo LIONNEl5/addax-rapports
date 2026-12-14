@@ -1,0 +1,47 @@
+name: Rapports Addax
+
+on:
+  schedule:
+    # Heures en UTC (Cameroun = UTC+1) : toutes les 30 min de 06 h 30 à 12 h 30, du lundi au vendredi
+    - cron: '30 5-11 * * 1-5'
+    - cron: '0 6-11 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: 'Journée à traiter (JJ/MM/AAAA), vide = automatique'
+        required: false
+      any_period:
+        description: 'Essai : accepter des bruts couvrant plusieurs jours'
+        type: boolean
+        default: false
+
+concurrency: rapports-addax
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GMAIL_USER: ${{ secrets.GMAIL_USER }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      ADAR_PRIVATE: ${{ secrets.ADAR_PRIVATE }}
+      DRY_RUN: ${{ vars.DRY_RUN }}
+      TARGET_DATE: ${{ github.event.inputs.target_date }}
+      ANY_PERIOD: ${{ github.event.inputs.any_period }}
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # 1. Préparation (une seule fois par jour) : bruts -> 3 rapports -> e-mail de validation
+      - id: check
+        run: node src/run.js needs-prepare
+      - if: steps.check.outputs.needed == 'yes'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libreoffice-calc
+      - if: steps.check.outputs.needed == 'yes'
+        run: node src/run.js ${{ github.event_name == 'workflow_dispatch' && 'prepare' || 'auto' }}
+      # 2. Envoi dans le fil Addax si « OK » reçu et 8 h passées
+      - run: node src/run.js send

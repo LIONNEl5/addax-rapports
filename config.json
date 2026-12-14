@@ -1,0 +1,6 @@
+{
+  "timezone_offset_hours": 1,
+  "send_hour": 8,
+  "platform_subject_prefix": "ADAR",
+  "validation_reply_words": ["OK", "VALIDE", "VALIDÉ", "GO"]
+}
