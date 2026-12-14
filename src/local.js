@@ -16,7 +16,9 @@ const env = Object.assign({}, process.env, {
   ADAR_PRIVATE: JSON.stringify(r.ADAR_PRIVATE),
   DRY_RUN: r.DRY_RUN ? '1' : '',
   CHROME_PATH: r.CHROME_PATH || '',
-  SOFFICE_PATH: r.SOFFICE_PATH || ''
+  SOFFICE_PATH: r.SOFFICE_PATH || '',
+  TARGET_DATE: r.TARGET_DATE || '',  // essai : JJ/MM/AAAA
+  ANY_PERIOD: r.ANY_PERIOD ? '1' : '' // essai : bruts couvrant plusieurs jours
 });
 
 // Uniquement du lundi au vendredi, de 6 h 30 à 12 h 30 (heure du PC).
@@ -30,8 +32,11 @@ const run = step => {
   try {
     const out = execFileSync(process.execPath, [path.join(__dirname, 'run.js'), step], { env, encoding: 'utf8' });
     fs.appendFileSync(log, `${now.toISOString()} ${step}: ${out}`);
+    if (manual) console.log(`[${step}] ${out}`);
   } catch (e) {
-    fs.appendFileSync(log, `${now.toISOString()} ${step} ERREUR: ${e.stdout || ''}${e.stderr || e.message}\n`);
+    const msg = `${e.stdout || ''}${e.stderr || e.message}`;
+    fs.appendFileSync(log, `${now.toISOString()} ${step} ERREUR: ${msg}\n`);
+    if (manual) console.log(`[${step}] ERREUR : ${msg}`);
   }
 };
 run(manual ? 'prepare' : 'auto');
