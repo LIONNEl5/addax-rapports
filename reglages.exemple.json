@@ -1,0 +1,8 @@
+{
+  "GMAIL_USER": "ton.adresse@exemple.com",
+  "GMAIL_APP_PASSWORD": "mot de passe d'application (16 lettres)",
+  "DRY_RUN": true,
+  "CHROME_PATH": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "SOFFICE_PATH": "C:\\Program Files\\LibreOffice\\program\\soffice.exe",
+  "ADAR_PRIVATE": { "coller ici": "le contenu de secret_ADAR_PRIVATE.txt" }
+}

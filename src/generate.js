@@ -24,7 +24,7 @@ const KINDS = [
 // Convertit un .xls en .xlsx (renvoie le chemin .xlsx). Un .xlsx est renvoyé tel quel.
 function toXlsx(file, tmpDir) {
   if (/\.xlsx$/i.test(file)) return file;
-  execFileSync('soffice', ['--headless', '--convert-to', 'xlsx', '--outdir', tmpDir, file], { stdio: 'ignore' });
+  execFileSync(process.env.SOFFICE_PATH || 'soffice', ['--headless', '--convert-to', 'xlsx', '--outdir', tmpDir, file], { stdio: 'ignore' });
   const out = path.join(tmpDir, path.basename(file).replace(/\.xls$/i, '.xlsx'));
   if (!fs.existsSync(out)) throw new Error('Conversion impossible : ' + file);
   return out;
