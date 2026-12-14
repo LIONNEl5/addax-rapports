@@ -91,7 +91,7 @@ async function buildOverspeedPdf(srcPath, outDir, { chromePath, reportDate } = {
   });
   try {
     const page = await browser.newPage();
-    await page.goto('file://' + TEMPLATE, { waitUntil: 'load' });
+    await page.goto(require('url').pathToFileURL(TEMPLATE).href, { waitUntil: 'load' });
     await page.evaluate(r => renderReport(r), rows); // fonction de l'app
     // Aucun événement : la page affiche quand même l'en-tête et un tableau vide.
     if (!rows.length) {
