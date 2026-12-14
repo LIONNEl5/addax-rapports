@@ -61,7 +61,16 @@ const inRange = (from, to, t) => {
 // ---------- Gmail ----------
 async function imap() {
   const client = new ImapFlow({ host: 'imap.gmail.com', port: 993, secure: true, auth: { user: USER, pass: PASS }, logger: false });
-  await client.connect();
+  try {
+    await client.connect();
+  } catch (e) {
+    const detail = [e.responseText, e.serverResponseCode, e.code].filter(Boolean).join(' | ');
+    if (e.authenticationFailed || /AUTHENTICATIONFAILED|Invalid credentials/i.test(detail)) {
+      throw new Error('Connexion Gmail refusée : vérifie GMAIL_USER, le mot de passe d\'application (16 lettres, sans espaces) ' +
+        'et que l\'accès IMAP est autorisé. Détail : ' + detail);
+    }
+    throw new Error('Connexion Gmail impossible : ' + (detail || e.message));
+  }
   const boxes = await client.list();
   const all = boxes.find(b => b.specialUse === '\\All');
   await client.mailboxOpen(all ? all.path : 'INBOX');
@@ -250,5 +259,5 @@ async function send() {
 
 if (!USER || !PASS) { console.error('GMAIL_USER et GMAIL_APP_PASSWORD sont requis'); process.exit(1); }
 const cmd = process.argv[2];
-({ prepare: () => prepare(), auto: () => prepare({ quietMissing: true }), send, 'needs-prepare': needsPrepare })[cmd]?.().catch(e => { console.error(e.message); process.exit(1); })
+({ prepare: () => prepare(), auto: () => prepare({ quietMissing: true }), send, 'needs-prepare': needsPrepare })[cmd]?.().catch(e => { console.error(e.message + (e.responseText ? ' | ' + e.responseText : '')); process.exit(1); })
   ?? (console.error('Usage : node src/run.js prepare|auto|send|needs-prepare'), process.exit(1));
