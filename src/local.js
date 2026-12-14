@@ -12,7 +12,7 @@ if (!fs.existsSync(file)) { console.error('Fichier manquant : ' + file); process
 const r = JSON.parse(fs.readFileSync(file, 'utf8'));
 const env = Object.assign({}, process.env, {
   GMAIL_USER: r.GMAIL_USER,
-  GMAIL_APP_PASSWORD: r.GMAIL_APP_PASSWORD,
+  GMAIL_APP_PASSWORD: String(r.GMAIL_APP_PASSWORD || '').replace(/\s/g, ''),
   ADAR_PRIVATE: JSON.stringify(r.ADAR_PRIVATE),
   DRY_RUN: r.DRY_RUN ? '1' : '',
   CHROME_PATH: r.CHROME_PATH || '',

@@ -77,7 +77,12 @@ async function imap() {
   return client;
 }
 async function search(client, raw) {
-  const uids = await client.search({ gmailRaw: raw }, { uid: true });
+  let uids;
+  try {
+    uids = await client.search({ gmailRaw: raw }, { uid: true });
+  } catch (e) {
+    throw new Error(`Recherche Gmail refusée (${raw}) : ${e.responseText || e.message}`);
+  }
   return (uids || []).sort((a, b) => b - a); // plus récents d'abord
 }
 async function fetchParsed(client, uid) {
@@ -90,7 +95,7 @@ async function fetchParsed(client, uid) {
 function smtp() {
   return nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: USER, pass: PASS } });
 }
-const validationSubject = t => `${VALIDATION_TAG} – rapports Addax du ${fmt(t)}`;
+const validationSubject = t => `${VALIDATION_TAG} - rapports Addax du ${fmt(t)}`;
 
 // ---------- prepare ----------
 async function inspect(file) {
