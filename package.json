@@ -4,6 +4,7 @@
   "description": "Generation et envoi automatiques des rapports Addax",
   "main": "index.js",
   "scripts": {
+    "app": "node src/app.js --ouvrir",
     "generate": "node src/generate.js",
     "prepare-rapports": "node src/run.js prepare",
     "send": "node src/run.js send"
