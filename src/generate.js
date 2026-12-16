@@ -53,7 +53,9 @@ async function classify(inDir) {
 async function generate(inDir, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   const { found, date } = await classify(inDir);
-  const missing = KINDS.map(k => k[0]).filter(k => !found[k]);
+  // L'excès de vitesse peut venir de l'Excel ou du report.csv.
+  const missing = KINDS.map(k => k[0])
+    .filter(k => !found[k] && !(k === 'overspeed' && found.overspeedCsv));
   if (missing.length) throw new Error('Rapports bruts manquants : ' + missing.join(', '));
 
   const behavior = await buildBehavior(found);

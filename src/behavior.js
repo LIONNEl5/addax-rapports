@@ -264,13 +264,30 @@ function buildSheet(outWb, ws, vehicleRows, dateRange) {
   ws.properties.tabColor = { argb: XLSX_RED };
 }
 
+// Même comptage à partir des lignes du report.csv (excès de vitesse en CSV).
+function overspeedMapFromRows(rows) {
+  const map = {};
+  rows.forEach(r => {
+    const vehicleId = String(r.G_BB_VEHICLE_ID || '').trim();
+    const driverId = String(r.DT_BB_DRIVER_ID || '').trim();
+    if (!vehicleId || !driverId) return;
+    const key = vehicleId + '|' + driverId;
+    map[key] = (map[key] || 0) + 1;
+  });
+  return map;
+}
+
 async function buildBehavior(paths) {
+  const useCsv = !paths.overspeed && paths.overspeedCsv;
   const [usageWb, tripsWb, accelWb, overspeedWb, startWb] = await Promise.all([
-    load(paths.usage), load(paths.tripsD), load(paths.accel), load(paths.overspeed), load(paths.tripsStart)
+    load(paths.usage), load(paths.tripsD), load(paths.accel),
+    useCsv ? null : load(paths.overspeed), load(paths.tripsStart)
   ]);
   const base = parseUsageFile(usageWb);
   const { map: accelMap, vehiclesCovered: accelVehicles } = parseAccelFile(accelWb);
-  const overspeedMap = parseOverspeedFile(overspeedWb);
+  const overspeedMap = useCsv
+    ? overspeedMapFromRows(require('./overspeed').rowsFromCsv(paths.overspeedCsv))
+    : parseOverspeedFile(overspeedWb);
   const tripsMap = parseTripsDFile(tripsWb);
   const speedMap = parseTripsStartLocationFile(startWb);
   const dateHdr = headerCell(usageWb.worksheets[0], 'From date:', 6);

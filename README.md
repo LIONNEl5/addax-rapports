@@ -14,6 +14,13 @@ Le lundi, c'est le rapport du vendredi qui est traité.
 - Variable GitHub `DRY_RUN=1` : mode test, l'e-mail final part vers GMAIL_USER seulement.
 - Lancement manuel : onglet Actions → « Rapports Addax » → Run workflow (date facultative).
 
+## App de téléversement (sur le PC)
+Double-cliquer sur `lancer-app.bat` (ou `npm run app`) : la page http://localhost:3000 s'ouvre.
+1. Glisser les 6 bruts : 5 Excel (Vehicle daily use, Driver trips, Acceleration/Deceleration, Trips with start location, Idling and stops) et le `report.csv` des excès de vitesse. Chaque fichier est reconnu à son contenu, pas à son nom.
+2. Cliquer « Générer les 3 rapports », puis télécharger les 2 Excel et le PDF avec l'en-tête Addax.
+
+Chrome est nécessaire pour le PDF (chemin lu dans `reglages.json` → `CHROME_PATH`, sinon emplacement Windows habituel). L'app n'est accessible que depuis ce PC.
+
 ## Générer à la main
 `node src/generate.js <dossier_bruts> <dossier_sortie>` : accepte les .xlsx (export manuel), les .xls (export programmé) et report.csv.
 
